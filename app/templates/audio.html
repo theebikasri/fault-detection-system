@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Audio Fault Detection — Slot Wedge</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      padding: 30px 20px;
+      color: #2d3748;
+    }
+
+    .container { max-width: 860px; margin: 0 auto; }
+
+    /* ── Header ── */
+    header {
+      background: #1a365d;
+      color: white;
+      padding: 22px 28px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { font-size: 1.3rem; font-weight: 600; }
+    header p  { font-size: 0.85rem; opacity: 0.8; margin-top: 4px; }
+
+    .nav-link {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.25); }
+
+    /* ── Cards ── */
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #1a365d;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    /* ── How it works steps ── */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 4px;
+    }
+    .step {
+      background: #ebf4ff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .step-num {
+      display: inline-block;
+      background: #2b6cb0;
+      color: white;
+      width: 28px; height: 28px;
+      line-height: 28px;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .step p { font-size: 0.82rem; color: #2c5282; line-height: 1.4; }
+
+    /* ── Upload zone ── */
+    .upload-zone {
+      border: 2.5px dashed #bee3f8;
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      background: #ebf8ff;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+    }
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: #3182ce;
+      background: #dbeafe;
+    }
+
+    .upload-icon {
+      width: 52px; height: 52px;
+      margin: 0 auto 14px;
+      background: #bee3f8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .upload-icon svg { width: 26px; height: 26px; fill: #2b6cb0; }
+
+    .upload-zone h3 { font-size: 1rem; color: #2b6cb0; margin-bottom: 6px; }
+    .upload-zone p  { font-size: 0.85rem; color: #718096; }
+
+    #audio_file {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    #file-name {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: #2d3748;
+      font-weight: 500;
+      min-height: 20px;
+    }
+
+    /* ── Submit button ── */
+    .btn-analyse {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #2b6cb0;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.2s;
+    }
+    .btn-analyse:hover { background: #2c5282; }
+    .btn-analyse:disabled { background: #a0aec0; cursor: not-allowed; }
+
+    /* ── Error box ── */
+    .error-box {
+      background: #fff5f5;
+      border: 1.5px solid #fc8181;
+      border-radius: 10px;
+      padding: 14px 18px;
+      color: #c53030;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+    }
+
+    /* ── Result banner ── */
+    .result-banner {
+      border-radius: 12px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .result-banner.failure {
+      background: #fff5f5;
+      border: 2px solid #fc8181;
+    }
+    .result-banner.ok {
+      background: #f0fff4;
+      border: 2px solid #68d391;
+    }
+
+    .result-icon {
+      font-size: 2.8rem;
+      line-height: 1;
+    }
+
+    .result-text h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .result-banner.failure .result-text h2 { color: #c53030; }
+    .result-banner.ok      .result-text h2 { color: #276749; }
+
+    .result-text p { font-size: 0.9rem; color: #4a5568; }
+
+    .prob-pills {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .pill.nf { background: #c6f6d5; color: #22543d; }
+    .pill.f  { background: #fed7d7; color: #742a2a; }
+
+    /* ── Waveform chart ── */
+    .chart-wrap {
+      position: relative;
+      height: 160px;
+      margin-bottom: 6px;
+    }
+
+    /* ── Audio stats row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .stat-chip {
+      background: #f7fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .stat-chip .val {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #2b6cb0;
+    }
+    .stat-chip .lbl {
+      font-size: 0.75rem;
+      color: #718096;
+      margin-top: 2px;
+    }
+
+    /* ── Feature table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    thead th {
+      background: #ebf4ff;
+      color: #2c5282;
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid #bee3f8;
+    }
+    tbody tr:nth-child(even) { background: #f7fafc; }
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #2d3748;
+    }
+    tbody td.mono {
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: #2b6cb0;
+    }
+
+    footer {
+      text-align: center;
+      color: #a0aec0;
+      font-size: 0.8rem;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header with nav back to sensor page -->
+  <header>
+    <div>
+      <h1>Audio Fault Detection</h1>
+      <p>Upload a machine sound file — KNN predicts failure from audio features</p>
+    </div>
+    <a href="/" class="nav-link">Sensor Input Page</a>
+  </header>
+
+  <!-- Error -->
+  {% if error %}
+  <div class="error-box">{{ error }}</div>
+  {% endif %}
+
+  <!-- How it works -->
+  <div class="card">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <p>Upload a <strong>.wav</strong> or <strong>.mp3</strong> machine sound file</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <p>App extracts <strong>9 audio features</strong> (frequency, vibration, energy…)</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <p>Features fed into the <strong>trained KNN model</strong></p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <p>Get <strong>Failure / No Failure</strong> prediction with confidence</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload form -->
+  <div class="card">
+    <h2>Upload Machine Sound File</h2>
+    <form method="POST" action="/audio/predict" enctype="multipart/form-data" id="upload-form">
+
+      <div class="upload-zone" id="drop-zone">
+        <input type="file" name="audio_file" id="audio_file"
+               accept=".wav,.mp3,.ogg,.flac,.m4a"
+               onchange="onFileSelected(this)"/>
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 3v10M12 3l-3 3M12 3l3 3M4 17v1a3 3 0 003 3h10a3 3 0 003-3v-1
+                     M8 12a4 4 0 004 4 4 4 0 004-4"/>
+          </svg>
+        </div>
+        <h3>Click to choose a file or drag and drop</h3>
+        <p>Supported formats: WAV, MP3, OGG, FLAC, M4A &nbsp;|&nbsp; Max size: 50 MB</p>
+        <div id="file-name"></div>
+      </div>
+
+      <button type="submit" class="btn-analyse" id="analyse-btn" disabled>
+        Analyse Sound &amp; Predict
+      </button>
+    </form>
+  </div>
+
+  <!-- ── RESULTS (shown only after upload) ── -->
+  {% if result %}
+
+  <!-- Result banner -->
+  <div class="result-banner {% if result.prediction == 1 %}failure{% else %}ok{% endif %}">
+    <div class="result-icon">
+      {% if result.prediction == 1 %}⚠️{% else %}✅{% endif %}
+    </div>
+    <div class="result-text">
+      <h2>{{ result.label }}</h2>
+      <p>File: <strong>{{ result.filename }}</strong> &nbsp;|&nbsp;
+         Confidence: <strong>{{ result.confidence }}%</strong></p>
+      <div class="prob-pills">
+        <span class="pill nf">No Failure: {{ result.prob_no_fail }}%</span>
+        <span class="pill f">Failure: {{ result.prob_fail }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio stats -->
+  <div class="card">
+    <h2>Audio File Statistics</h2>
+    <div class="stats-row">
+      <div class="stat-chip">
+        <div class="val">{{ result.audio_stats.duration_sec }}s</div>
+        <div class="lbl">Duration</div>
+      </div>
+      <div class="stat-chip">
+        <div class="val">{{ result.audio_stats.sample_rate }}</div>
+        <div class="lbl">Sample Rate (Hz)</div>
+      </div>
+      <div class="stat-chip">
+        <div class="val">{{ result.audio_stats.num_samples }}</div>
+        <div class="lbl">Total Samples</div>
+      </div>
+      <div class="stat-chip">
+        <div class="val">{{ result.audio_stats.max_amplitude }}</div>
+        <div class="lbl">Max Amplitude</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Waveform chart -->
+  <div class="card">
+    <h2>Sound Waveform</h2>
+    <div class="chart-wrap">
+      <canvas id="waveformChart"></canvas>
+    </div>
+    <p style="font-size:0.8rem;color:#a0aec0;margin-top:6px;">
+      Waveform shows amplitude over time (downsampled to 200 points for display)
+    </p>
+  </div>
+
+  <!-- Extracted features table -->
+  <div class="card">
+    <h2>Extracted Audio Features → Sensor Values</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Sensor Column</th>
+          <th>Audio Feature</th>
+          <th>Extracted Value</th>
+          <th>What it measures</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>footfall</strong></td>
+          <td>MFCC-1</td>
+          <td class="mono">{{ result.features.footfall }}</td>
+          <td>Tonal texture of sound (low freq)</td>
+        </tr>
+        <tr>
+          <td><strong>tempMode</strong></td>
+          <td>MFCC-2</td>
+          <td class="mono">{{ result.features.tempMode }}</td>
+          <td>Tonal texture (mid-low freq)</td>
+        </tr>
+        <tr>
+          <td><strong>AQ</strong></td>
+          <td>Spectral Bandwidth</td>
+          <td class="mono">{{ result.features.AQ }}</td>
+          <td>Spread of frequencies (noise level)</td>
+        </tr>
+        <tr>
+          <td><strong>USS</strong></td>
+          <td>Zero Crossing Rate</td>
+          <td class="mono">{{ result.features.USS }}</td>
+          <td>Signal roughness / ultrasonic activity</td>
+        </tr>
+        <tr>
+          <td><strong>CS</strong></td>
+          <td>RMS Energy</td>
+          <td class="mono">{{ result.features.CS }}</td>
+          <td>Overall vibration / current strength</td>
+        </tr>
+        <tr>
+          <td><strong>VOC</strong></td>
+          <td>Spectral Rolloff</td>
+          <td class="mono">{{ result.features.VOC }}</td>
+          <td>High-frequency energy content</td>
+        </tr>
+        <tr>
+          <td><strong>RP</strong></td>
+          <td>Spectral Centroid</td>
+          <td class="mono">{{ result.features.RP }}</td>
+          <td>Dominant frequency (rotation speed)</td>
+        </tr>
+        <tr>
+          <td><strong>IP</strong></td>
+          <td>MFCC-3</td>
+          <td class="mono">{{ result.features.IP }}</td>
+          <td>Tonal texture (mid-high freq)</td>
+        </tr>
+        <tr>
+          <td><strong>Temperature</strong></td>
+          <td>MFCC-4</td>
+          <td class="mono">{{ result.features.Temperature }}</td>
+          <td>Tonal texture (high freq)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p style="font-size:0.8rem;color:#a0aec0;margin-top:10px;">
+      These 9 values were passed directly into the KNN model trained on your sensor dataset.
+    </p>
+  </div>
+
+  <!-- Waveform chart script -->
+  <script>
+    const waveData = {{ result.waveform | tojson }};
+    const labels   = waveData.map((_, i) => i);
+
+    const ctx = document.getElementById('waveformChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: waveData,
+          borderColor: '{% if result.prediction == 1 %}#e53e3e{% else %}#38a169{% endif %}',
+          borderWidth: 1.2,
+          pointRadius: 0,
+          fill: true,
+          backgroundColor: '{% if result.prediction == 1 %}rgba(229,62,62,0.08){% else %}rgba(56,161,105,0.08){% endif %}',
+          tension: 0.3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { display: false },
+          y: {
+            grid: { color: 'rgba(0,0,0,0.05)' },
+            ticks: { font: { size: 11 } }
+          }
+        },
+        animation: { duration: 800 }
+      }
+    });
+  </script>
+
+  {% endif %}
+
+  <footer>
+    Generator Slot Wedge Fault Detection &nbsp;|&nbsp;
+    Audio Analysis: librosa &nbsp;|&nbsp; Model: Improved KNN (Scikit-learn)
+  </footer>
+
+</div>
+
+<script>
+  function onFileSelected(input) {
+    const btn      = document.getElementById('analyse-btn');
+    const label    = document.getElementById('file-name');
+    if (input.files && input.files[0]) {
+      label.textContent = 'Selected: ' + input.files[0].name;
+      btn.disabled = false;
+    } else {
+      label.textContent = '';
+      btn.disabled = true;
+    }
+  }
+
+  // Drag and drop highlight
+  const zone = document.getElementById('drop-zone');
+  zone.addEventListener('dragover', e => {
+    e.preventDefault();
+    zone.classList.add('dragover');
+  });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    const fileInput = document.getElementById('audio_file');
+    fileInput.files = e.dataTransfer.files;
+    onFileSelected(fileInput);
+  });
+
+  // Show loading state on submit
+  document.getElementById('upload-form').addEventListener('submit', () => {
+    const btn = document.getElementById('analyse-btn');
+    btn.textContent = 'Analysing sound...';
+    btn.disabled = true;
+  });
+</script>
+
+</body>
+</html>

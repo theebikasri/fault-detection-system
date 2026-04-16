@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Feature Guide — Fault Detection System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#f0f4ff;color:#0f172a;min-height:100vh}
+
+/* NAV */
+nav{background:#fff;border-bottom:1px solid #e2e8f0;padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 1px 8px rgba(0,0,0,0.05)}
+.nav-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1rem;color:#0f172a}
+.nav-brand i{color:#3b82f6;font-size:18px}
+.nav-links{display:flex;gap:4px}
+.nav-links a{padding:8px 14px;border-radius:8px;font-size:0.85rem;font-weight:500;color:#64748b;text-decoration:none;transition:background .2s,color .2s}
+.nav-links a:hover,.nav-links a.active{background:#eff6ff;color:#2563eb}
+.nav-right{display:flex;align-items:center;gap:12px}
+.dark-toggle{background:#f1f5f9;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;color:#64748b;font-size:14px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:56px 40px;text-align:center;color:#fff}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:6px 14px;font-size:0.78rem;font-weight:600;letter-spacing:0.05em;margin-bottom:20px}
+.hero h1{font-size:2.2rem;font-weight:800;margin-bottom:12px}
+.hero p{font-size:1rem;opacity:0.75;max-width:560px;margin:0 auto}
+
+/* GRID */
+.container{max-width:1200px;margin:0 auto;padding:48px 40px}
+.section-label{font-size:0.78rem;font-weight:700;color:#3b82f6;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+.section-title{font-size:1.6rem;font-weight:700;color:#0f172a;margin-bottom:6px}
+.section-sub{font-size:0.92rem;color:#64748b;margin-bottom:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-bottom:48px}
+
+.feat-card{background:#fff;border-radius:16px;padding:28px 24px;border:1px solid #e2e8f0;transition:transform .25s,box-shadow .25s;cursor:default;position:relative;overflow:hidden}
+.feat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);border-radius:16px 16px 0 0}
+.feat-card:hover{transform:translateY(-5px);box-shadow:0 12px 40px rgba(0,0,0,0.1)}
+.feat-icon{width:48px;height:48px;border-radius:12px;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.feat-icon i{font-size:20px;color:var(--accent)}
+.feat-card h3{font-size:1rem;font-weight:700;color:#0f172a;margin-bottom:6px}
+.feat-card .unit{font-size:0.75rem;font-weight:600;color:var(--accent);background:var(--accent-bg);padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:10px}
+.feat-card p{font-size:0.84rem;color:#64748b;line-height:1.6;margin-bottom:12px}
+.why{font-size:0.78rem;color:#94a3b8;border-top:1px solid #f1f5f9;padding-top:10px;display:flex;align-items:flex-start;gap:6px}
+.why i{color:#3b82f6;margin-top:2px;flex-shrink:0}
+
+/* CTA */
+.cta-bar{background:linear-gradient(135deg,#1e3a8a,#2563eb);border-radius:20px;padding:40px 48px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.cta-bar h2{font-size:1.4rem;font-weight:700;color:#fff;margin-bottom:6px}
+.cta-bar p{font-size:0.9rem;color:rgba(255,255,255,0.7)}
+.btn-cta{background:#fff;color:#1d4ed8;padding:14px 32px;border-radius:10px;font-size:0.95rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .2s,box-shadow .2s;white-space:nowrap}
+.btn-cta:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.15)}
+
+footer{text-align:center;padding:24px;color:#94a3b8;font-size:0.82rem;border-top:1px solid #e2e8f0;background:#fff;margin-top:0}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand"><i class="fas fa-bolt"></i> FaultDetect AI</div>
+  <div class="nav-links">
+    <a href="/login">Login</a>
+    <a href="/features" class="active">Feature Guide</a>
+    <a href="/">Sensor Input</a>
+    <a href="/result">Results</a>
+    <a href="/about">About</a>
+  </div>
+  <div class="nav-right">
+    <button class="dark-toggle"><i class="fas fa-moon"></i></button>
+    <div class="avatar">S</div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge"><i class="fas fa-info-circle"></i> FEATURE GUIDE</div>
+  <h1>Understanding Your Sensor Inputs</h1>
+  <p>Learn what each parameter measures and why it matters for accurate fault detection</p>
+</div>
+
+<div class="container">
+  <div class="section-label">Input Parameters</div>
+  <div class="section-title">9 Sensor Features Explained</div>
+  <div class="section-sub">Each sensor captures a unique aspect of machine health. Understanding them helps interpret predictions.</div>
+
+  <div class="grid">
+
+    <div class="feat-card" style="--accent:#3b82f6;--accent-bg:#eff6ff">
+      <div class="feat-icon"><i class="fas fa-person-walking"></i></div>
+      <h3>Footfall</h3>
+      <span class="unit">Count / Integer</span>
+      <p>Measures the number of people or machine interaction events in the vicinity. High footfall can cause vibration interference.</p>
+      <div class="why"><i class="fas fa-lightbulb"></i> Unusual footfall patterns may correlate with mechanical disturbances.</div>
+    </div>
+
+    <div class="feat-card" style="--accent:#8b5cf6;--accent-bg:#f5f3ff">
+      <div class="feat-icon"><i class="fas fa-temperature-half"></i></div>
+      <h3>Temp Mode</h3>
+      <span class="unit">Mode / Integer</span>
+      <p>Indicates the temperature operating mode or cooling configuration setting of the machine system.</p>
+      <div class="why"><i class="fas fa-lightbulb"></i> Wrong mode selection leads to thermal stress and premature failure.</div>
+    </div>
+
+    <div class="feat-card" style="--accent:#06b6d4;--accent-bg:#ecfeff">
+      <div class="feat-icon"><i class="fas fa-wind"></i></div>
+      <h3>Air Quality (AQ)</h3>
+      <span class="unit">Index / Float</span>
+      <p>Measures environmental air cleanliness around the generator. Dust and particles affect insulation and cooling.</p>
+      <div class="why"><i class="fas fa-lightbulb"></i> Poor air quality accelerates slot wedge wear and insulation degradation.</div>
+    </div>
+
+    <div class="feat-card" style="--accent:#f59e0b;--accent-bg:#fffbeb">
+      <div class="feat-icon"><i class="fas fa-wave-square"></i></div>
+      <h3>Ultrasonic Sensor (USS)</h3>
+      <span class="unit">dB / Float</span>
+      <p>Detects high-frequency vibration and abnormal mechanical waves emitted by loose or damaged components.</p>
+      <div class="why"><i class="fas fa-lightbulb"></i> Loose slot wedges emit distinct ultrasonic signatures before visible damage.</div>
+    </div>
+
+    <div class="feat-card" style="--accent:#ef4444;--accent-bg:#fef2f2">
+      <div class="feat-icon"><i class="fas fa-bolt"></i></div>
+      <h3>Current Sensor (CS)</h3>
+      <span class="unit">Amperes / Float</span>
+      <p>Monitors electrical current consumption. Abnormal current draw indicates mechanical or electrical faults.</p>
+      <div class="why"><i class="fas fa-lightbulb"></i> Overcurrent is one of the strongest indicators of imminent generator failure.</div>
+    </div>
+
+    <div class="feat-card" style="--accent:#10b981;--accent-bg:#ecfdf5">
+      <div class="feat-icon"><i class="fas fa-flask"></i></div>
+      <h3>VOC</h3>
+      <span class="unit">ppm / Float</span>
+      <p>Volatile Organic Compounds — measures gas emissions from insulation materials under thermal or electrical stress.</p>
+      <div class="why"><i class="fas fa-lightbulb"></i> Rising VOC levels signal insulation breakdown before physical failure.</div>
+    </div>
+
+    <div class="feat-card" style="--accent:#6366f1;--accent-bg:#eef2ff">
+      <div class="feat-icon"><i class="fas fa-rotate"></i></div>
+      <h3>Rotational Position (RP)</h3>
+      <span class="unit">Degrees / Float</span>
+      <p>Tracks the shaft or rotor angular position. Irregular rotation patterns indicate mechanical imbalance.</p>
+      <div class="why"><i class="fas fa-lightbulb"></i> Rotor misalignment directly stresses slot wedges causing loosening.</div>
+    </div>
+
+    <div class="feat-card" style="--accent:#f97316;--accent-bg:#fff7ed">
+      <div class="feat-icon"><i class="fas fa-gauge-high"></i></div>
+      <h3>Input Pressure (IP)</h3>
+      <span class="unit">Bar / Float</span>
+      <p>Measures the input pressure of the machine cooling or hydraulic system. Pressure drops signal leaks or blockages.</p>
+      <div class="why"><i class="fas fa-lightbulb"></i> Pressure anomalies affect cooling efficiency and thermal management.</div>
+    </div>
+
+    <div class="feat-card" style="--accent:#ec4899;--accent-bg:#fdf2f8">
+      <div class="feat-icon"><i class="fas fa-thermometer-full"></i></div>
+      <h3>Temperature</h3>
+      <span class="unit">°C / Float</span>
+      <p>Current operating temperature of the machine. The most critical parameter for detecting thermal runaway conditions.</p>
+      <div class="why"><i class="fas fa-lightbulb"></i> Sustained high temperature is the leading cause of slot wedge failure.</div>
+    </div>
+
+  </div>
+
+  <div class="cta-bar">
+    <div>
+      <h2>Ready to run a prediction?</h2>
+      <p>Enter your sensor readings and let the AI model analyze machine health</p>
+    </div>
+    <a href="/" class="btn-cta">Proceed to Sensor Input <i class="fas fa-arrow-right"></i></a>
+  </div>
+</div>
+
+<footer>Fault Detection of Generator Slot Wedge Tightness &nbsp;|&nbsp; Improved KNN &nbsp;|&nbsp; Python + Flask + Scikit-learn</footer>
+
+</body>
+</html>
