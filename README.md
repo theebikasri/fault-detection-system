@@ -124,25 +124,6 @@ Enter sensor values and click **Predict Fault**.
 | RMSE      | Root Mean Squared Error                        |
 | MAE       | Mean Absolute Error                            |
 
----
-
-## Hugging Face Deployment
-
-See the [Step-by-Step Guide](#hugging-face-deployment-steps) below.
-
-### Hugging Face Deployment Steps
-
-1. Go to [huggingface.co](https://huggingface.co) and create a free account
-2. Click your profile icon → **New Space**
-3. Name: `slot-wedge-fault-detector`
-4. SDK: **Gradio** | Visibility: **Public**
-5. Click **Create Space**
-6. Upload these three files to the Space:
-   - `huggingface_app/app.py` → rename to `app.py`
-   - `models/knn_pipeline.pkl`
-   - `huggingface_app/requirements.txt` → rename to `requirements.txt`
-7. The app builds and deploys automatically (takes ~2 minutes)
-8. Your live URL: `https://huggingface.co/spaces/YOUR_USERNAME/slot-wedge-fault-detector`
 
 ---
 
